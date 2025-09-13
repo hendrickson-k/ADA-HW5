@@ -1,0 +1,143 @@
+---
+title: "Lab 1"
+author: "Katrina Hendrickson"
+date: "2025-08-27"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+
+```{r, chunk1}
+C1survey <-
+ read_csv(
+   "https://github.com/kijohnson/Advanced-Data-Analysis/raw/refs/heads/main/Class%201%20Survey%20Fall%202025%202.csv"
+   )
+```
+
+```{r, chunk2}
+#This tells me the number of variables and observations
+dim(C1survey) 
+```
+
+```{r, chunk3}
+colnames(C1survey)
+```
+
+```{r, chunk3}
+#This renames everything to the new names listed
+
+C1survey <- C1survey %>% rename_with(~ c("id", "like_cats", "like_dogs", "have_desert", "slogan", "fav_day",
+"larkORowl", "fav_food", "fav_drink", "fav_season", "fav_month",
+"hobby", "program", "specialization", "stat_software", "R_exp",
+"coding_comfort", "coding_length", "top_three", "public_health_interest",
+"fav_num", "bday", "bmonth", "country", "state", "city",
+"highest_educ_level"),
+.cols = 1:27)
+colnames(C1survey)
+```
+
+```{r, chunk4 }
+
+sapply(C1survey, typeof)
+
+```
+```{r}
+# Count number of variables by type
+var_classes <- sapply(C1survey, class)
+
+# For each variable, keep only the first class if it's a list (e.g., class might return c("ordered", "factor"))
+var_classes <- sapply(var_classes, function(x) x[1])
+
+# Create a summary table
+table(var_classes)
+```
+
+```{r, chunk5}
+#5a
+table(C1survey$bday, useNA = "always") 
+table(C1survey$bmonth, useNA = "always")
+#For any unusual variables I will rename them when the data is given (such as if they included day and month)
+
+#5b
+#Replace all the incorrectly formatted dates with the correct format
+C1survey$bday <- replace(C1survey$bday, C1survey$bday == "15-Nov", "15")
+C1survey$bday <- replace(C1survey$bday, C1survey$bday == "24-Jun", "24")
+C1survey$bday <- replace(C1survey$bday, C1survey$bday == "August 2nd 1997", "2")
+C1survey$bday <- replace(C1survey$bday, C1survey$bday == "June 2nd", "2")
+table(C1survey$bday, useNA = "always")
+
+#Replace each of the incorrectly formatted months with the correctly formtted months
+C1survey$bmonth <- replace(C1survey$bmonth, C1survey$bmonth == "August", "8")
+C1survey$bmonth <- replace(C1survey$bmonth, C1survey$bmonth == "December", "12")
+C1survey$bmonth <- replace(C1survey$bmonth, C1survey$bmonth == "January", "1")
+C1survey$bmonth <- replace(C1survey$bmonth, C1survey$bmonth == "june", "6")
+C1survey$bmonth <- replace(C1survey$bmonth, C1survey$bmonth == "June", "6")
+C1survey$bmonth <- replace(C1survey$bmonth, C1survey$bmonth == "May", "5")
+C1survey$bmonth <- replace(C1survey$bmonth, C1survey$bmonth == "November", "11")
+C1survey$bmonth <- replace(C1survey$bmonth, C1survey$bmonth == "October", "10")
+C1survey$bmonth <- replace(C1survey$bmonth, C1survey$bmonth == "Septemeber", "9")
+table(C1survey$bmonth, useNA = "always")
+
+#5c
+#Check the class of the variables
+class(C1survey$bday)
+class(C1survey$bmonth)
+
+#Convert the variables into numeric
+C1survey$bday <- as.numeric(C1survey$bday)
+C1survey$bmonth <- as.numeric(C1survey$bmonth)
+
+#Check to make sure the variables converted correctly
+class(C1survey$bday)
+class(C1survey$bmonth)
+
+#Find the mean oof the days and months
+mean(C1survey$bmonth, na.rm = TRUE)
+mean(C1survey$bday, na.rm = TRUE)
+
+median(C1survey$bday, na.rm = TRUE)
+median(C1survey$bmonth, na.rm = TRUE)
+```
+
+```{r, Chunk6}
+#6a Create a new variable called bseason
+C1survey <- C1survey %>%
+mutate(bseason = case_when(
+  bmonth %in% c(3:5) ~ "Spring", 
+  bmonth %in% c(6:8) ~ "Summer",
+  bmonth %in% c(9:11) ~ "Fall",
+  bmonth %in% c(12, 1, 2) ~ "Winter",
+))
+
+#6b Makes a table of seasons and months
+seasontable <- table(C1survey$bseason, C1survey$bmonth, useNA = "always")
+
+#6c Counts how many people are in each season
+margin <- addmargins(seasontable)
+
+```
+
+```{r, chunk7}
+#7 Analyze a variable for funsies - I want to know how many of my classmates are right (like cats) and how many are wrong (dislike or ambivalent to cats)
+
+C1survey %>%
+  group_by(like_cats) %>%
+  summarise(count = n())
+
+#Lets also look at dogs
+
+C1survey %>%
+  group_by(like_dogs) %>%
+  summarise(count = n())
+
+
+```
+
+
+
+
+
